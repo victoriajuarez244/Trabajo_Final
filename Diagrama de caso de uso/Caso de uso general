@@ -1,0 +1,35 @@
+@startuml
+left to right direction
+
+actor Cliente
+actor WhatsApp
+
+rectangle "Sistema Camisetas Premium" {
+
+    usecase "Ver productos destacados" as CU1
+    usecase "Ver catálogo por categoría" as CU2
+    usecase "Buscar producto" as CU3
+    usecase "Consultar producto por WhatsApp" as CU4
+    usecase "Hacer pedido" as CU5
+    usecase "Ver información de contacto" as CU6
+
+    usecase "Agregar producto al pedido" as CU5a
+    usecase "Validar datos del pedido" as CU5b
+    usecase "Enviar pedido por WhatsApp" as CU5c
+}
+
+Cliente --> CU1
+Cliente --> CU2
+Cliente --> CU3
+Cliente --> CU4
+Cliente --> CU5
+Cliente --> CU6
+
+CU5 ..> CU5a : include
+CU5 ..> CU5b : include
+CU5 ..> CU5c : include
+
+CU4 --> WhatsApp
+CU5c --> WhatsApp
+
+@enduml
