@@ -1,0 +1,15 @@
+@startuml
+left to right direction
+title CU: Enviar pedido por WhatsApp
+actor Cliente
+actor WhatsApp
+rectangle "Sistema Camisetas Premium" {
+  usecase "Enviar pedido por WhatsApp" as UC
+  usecase "Armar mensaje del pedido" as I1
+  usecase "Abrir WhatsApp Web" as A1
+}
+Cliente --> UC
+UC ..> I1 : include
+UC --> WhatsApp
+A1 ..> UC : extend
+@enduml

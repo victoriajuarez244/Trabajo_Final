@@ -1,0 +1,24 @@
+@startuml
+title Ver catálogo por categoría
+actor Cliente
+participant "Navegador\n(adultos / niños / otros .html + .js)" as Web
+participant "API\n(routes/productos.js)" as API
+database "MongoDB" as DB
+
+Cliente -> Web : Selecciona "Adultos", "Niños" u "Otros" en el menú
+Web -> Web : DOMContentLoaded → cargarProductos()
+Web --> Cliente : "Cargando productos..."
+Web -> API : GET /api/productos?categoria=adultos | ninos | otros
+alt la API responde
+  API -> DB : Producto.find({activo: true, categoria})\nordenado por fecha
+  DB --> API : productos
+  API --> Web : JSON
+  alt hay productos
+    Web --> Cliente : Tarjetas con imagen (carga diferida),\nnombre, código, precio y botón "Consultar por WhatsApp"
+  else categoría vacía
+    Web --> Cliente : "No hay productos disponibles."
+  end
+else error / la API no responde
+  Web --> Cliente : "Error al cargar productos."
+end
+@enduml

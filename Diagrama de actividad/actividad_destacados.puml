@@ -1,0 +1,17 @@
+@startuml
+title Ver productos destacados
+start
+:Ingresar al sitio (index.html);
+:Mostrar "Cargando productos...";
+:GET /api/productos?destacado=true;
+if (¿La API responde correctamente?) then (sí)
+  if (¿Hay productos?) then (sí)
+    :Mostrar tarjetas: imagen, nombre, código,\nprecio y botón "Consultar por WhatsApp";
+  else (no)
+    :Mostrar "No hay productos destacados.";
+  endif
+else (no)
+  :Mostrar "Error al cargar productos.";
+endif
+stop
+@enduml

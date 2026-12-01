@@ -1,0 +1,11 @@
+@startuml
+title Ver información de contacto
+start
+:Seleccionar "Contacto" en el menú;
+:Mostrar tarjetas de WhatsApp, Instagram y Envíos seguros;
+:Mostrar el formulario "Hacer un pedido";
+if (¿Selecciona "Hacer pedido" en Envíos seguros?) then (sí)
+  :Desplazar la página hasta el formulario;
+endif
+stop
+@enduml

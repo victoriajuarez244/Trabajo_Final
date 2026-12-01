@@ -1,0 +1,41 @@
+@startuml
+title Navegar catálogo y buscar producto
+start
+:Ingresar al sitio;
+if (¿Qué desea hacer?) then (elegir categoría)
+  :Seleccionar Adultos / Niños / Otros;
+  :Mostrar "Cargando productos...";
+  :GET /api/productos?categoria=...;
+  if (¿La API responde correctamente?) then (sí)
+    if (¿Hay productos?) then (sí)
+      :Mostrar imagen, nombre, código, precio\ny botón "Consultar por WhatsApp";
+    else (no)
+      :Mostrar "No hay productos disponibles.";
+    endif
+  else (no)
+    :Mostrar "Error al cargar productos.";
+  endif
+else (buscar)
+  :Seleccionar el ícono de búsqueda;
+  :Escribir el nombre del producto;
+  if (¿2 o más caracteres?) then (sí)
+    :Esperar 300 ms;
+    :Mostrar "Buscando...";
+    :GET /api/productos/buscar?q=...;
+    if (¿La API responde correctamente?) then (sí)
+      if (¿Hay coincidencias?) then (sí)
+        :Mostrar hasta 6 resultados;
+        :Elegir un resultado;
+        :Abrir la página de la categoría del producto;
+      else (no)
+        :Mostrar "No se encontraron productos";
+      endif
+    else (no)
+      :Mostrar "Error al buscar";
+    endif
+  else (no)
+    :Ocultar resultados (no buscar);
+  endif
+endif
+stop
+@enduml

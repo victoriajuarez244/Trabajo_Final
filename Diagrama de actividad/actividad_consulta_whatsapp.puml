@@ -1,0 +1,13 @@
+@startuml
+title Consultar producto por WhatsApp
+start
+:Seleccionar "Consultar por WhatsApp" en un producto;
+:Abrir wa.me con el mensaje\n"Hola! Quiero consultar por {nombre} ({código})";
+if (¿Tiene la aplicación instalada?) then (sí)
+  :Abrir aplicación WhatsApp;
+else (no)
+  :Abrir WhatsApp Web;
+endif
+:Enviar la consulta;
+stop
+@enduml

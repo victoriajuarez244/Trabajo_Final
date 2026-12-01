@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+title CU: Buscar producto
+actor Cliente
+rectangle "Sistema Camisetas Premium" {
+  usecase "Buscar producto" as UC
+  usecase "Mostrar “No se encontraron productos”" as A1
+  usecase "Mostrar “Error al buscar”" as A2
+}
+Cliente --> UC
+A1 ..> UC : extend
+A2 ..> UC : extend
+@enduml

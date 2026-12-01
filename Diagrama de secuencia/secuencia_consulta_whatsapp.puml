@@ -1,0 +1,19 @@
+@startuml
+title Consultar producto por WhatsApp
+actor Cliente
+participant "Navegador" as Web
+participant "WhatsApp\n(wa.me)" as WA
+
+note over Web
+  Al mostrar cada tarjeta, el enlace se arma con
+  encodeURIComponent(nombre) y el código del producto
+end note
+Cliente -> Web : Clic en "Consultar por WhatsApp"
+Web -> WA : Abre wa.me/543413005198?text=\n"Hola! Quiero consultar por {nombre} ({código})"
+alt tiene la aplicación instalada
+  WA --> Cliente : Abre WhatsApp con el mensaje prearmado
+else sin aplicación
+  WA --> Cliente : Abre WhatsApp Web con el mensaje prearmado
+end
+Cliente -> WA : Envía la consulta
+@enduml

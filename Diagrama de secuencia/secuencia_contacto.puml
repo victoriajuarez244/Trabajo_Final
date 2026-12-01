@@ -1,0 +1,13 @@
+@startuml
+title Ver información de contacto
+actor Cliente
+participant "Navegador\n(contacto.html)" as Web
+
+Cliente -> Web : Selecciona "Contacto" en el menú
+Web --> Cliente : Muestra "ATENCIÓN PERSONALIZADA" y 3 tarjetas:\nWhatsApp (Escribinos), Instagram (@camisetaspremium)\ny Envíos Seguros (Hacer pedido)
+Web --> Cliente : Muestra el formulario "Hacer un pedido"
+opt Clic en "Hacer pedido"
+  Cliente -> Web : Enlace a #formulario
+  Web --> Cliente : Desplaza la página hasta el formulario
+end
+@enduml

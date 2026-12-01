@@ -1,0 +1,45 @@
+@startuml
+title Hacer pedido por WhatsApp
+actor Cliente
+participant "Navegador\n(contacto.html + contacto.js)" as Web
+participant "API de productos" as API
+participant "WhatsApp\n(wa.me)" as WA
+
+== Al abrir el formulario ==
+Web -> Web : DOMContentLoaded
+Web -> API : GET /api/productos (cargarOpcionesProductos)
+alt la API responde
+  API --> Web : lista de productos activos
+else error
+  Web -> Web : productos = [] (solo queda la opción "Otro")
+end
+Web -> Web : agregarProducto() — primera fila
+
+== Armado del pedido ==
+Cliente -> Web : Completa nombre, teléfono, ciudad, dirección y comentarios
+loop por cada producto
+  Cliente -> Web : Selecciona producto, talle y cantidad
+  opt agregar otro
+    Cliente -> Web : Clic en "Agregar producto"
+    Web -> Web : agregarProducto() — nueva fila
+  end
+  opt quitar (solo filas 2 en adelante)
+    Cliente -> Web : Clic en el ícono de eliminar
+    Web -> Web : quitarProducto(id)
+  end
+end
+
+== Envío ==
+Cliente -> Web : Clic en "Enviar pedido por WhatsApp"
+Web -> Web : enviarPedido(e) — validar datos
+alt faltan datos obligatorios
+  Web --> Cliente : No envía el pedido
+else no eligió ningún producto
+  Web --> Cliente : Alerta "Seleccioná al menos un producto."
+else datos válidos
+  Web -> Web : Arma el mensaje (cliente, productos con talle y cantidad, comentarios)
+  Web -> WA : window.open(wa.me/5493413005198?text=mensaje)
+  WA --> Cliente : Abre WhatsApp (app o WhatsApp Web)
+  Cliente -> WA : Envía el pedido
+end
+@enduml

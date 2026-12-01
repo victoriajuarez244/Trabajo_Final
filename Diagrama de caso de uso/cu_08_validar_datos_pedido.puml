@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+title CU: Validar datos del pedido
+actor Cliente
+rectangle "Sistema Camisetas Premium" {
+  usecase "Validar datos del pedido" as UC
+  usecase "No enviar y solicitar completar datos" as A1
+  usecase "Alertar “Seleccioná al menos un producto.”" as A2
+}
+Cliente --> UC
+A1 ..> UC : extend
+A2 ..> UC : extend
+@enduml

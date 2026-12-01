@@ -1,0 +1,24 @@
+@startuml
+title Ver productos destacados
+actor Cliente
+participant "Navegador\n(index.html + index.js)" as Web
+participant "API\n(routes/productos.js)" as API
+database "MongoDB" as DB
+
+Cliente -> Web : Ingresa al sitio
+Web -> Web : DOMContentLoaded → cargarDestacados()
+Web --> Cliente : "Cargando productos..."
+Web -> API : GET /api/productos?destacado=true
+alt la API responde
+  API -> DB : Producto.find({activo: true, destacado})\nordenado por fecha (más nuevos primero)
+  DB --> API : productos
+  API --> Web : JSON
+  alt hay productos
+    Web --> Cliente : Tarjetas con imagen (carga diferida),\nnombre, código, precio y botón "Consultar por WhatsApp"
+  else no hay productos
+    Web --> Cliente : "No hay productos destacados."
+  end
+else error / la API no responde
+  Web --> Cliente : "Error al cargar productos."
+end
+@enduml

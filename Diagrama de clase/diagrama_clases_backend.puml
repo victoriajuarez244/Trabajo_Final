@@ -1,0 +1,40 @@
+@startuml
+title Diagrama de clases – Backend (API)
+skinparam classAttributeIconSize 0
+
+class Producto <<modelo Mongoose>> {
+  - nombre : String
+  - codigo : String {unique}
+  - categoria : String
+  - imagenUrl : String
+  - imagenPublicId : String
+  - destacado : boolean = false
+  - activo : boolean = true
+  - createdAt : Date
+  - updatedAt : Date
+}
+
+class ProductosRouter <<ruta /api/productos>> {
+  + listar(categoria, destacado) : List<Producto>
+  + buscar(q) : List<Producto>
+}
+
+class Server <<Express>> {
+  - PORT : int
+  + health() : estado
+  + conectarMongoDB()
+}
+
+class CloudinaryUpload <<configuración>> {
+  - folder : "camisetas-premium"
+  - formatos : jpg, jpeg, png, webp
+}
+
+note right of Producto
+  categoria: adultos | ninos | otros
+end note
+
+Server --> ProductosRouter : monta en /api/productos
+ProductosRouter ..> Producto : consulta (solo activos)
+Producto ..> CloudinaryUpload : imagenUrl apunta a imagen alojada
+@enduml

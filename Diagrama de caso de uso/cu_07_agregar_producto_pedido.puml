@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+title CU: Agregar producto al pedido
+actor Cliente
+rectangle "Sistema Camisetas Premium" {
+  usecase "Agregar producto al pedido" as UC
+  usecase "Elegir producto, talle y cantidad" as I1
+  usecase "Quitar producto del pedido" as A1
+}
+Cliente --> UC
+UC ..> I1 : include
+A1 ..> UC : extend
+@enduml

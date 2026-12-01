@@ -1,0 +1,50 @@
+@startuml
+title Diagrama de clases – Frontend (módulos JavaScript)
+skinparam classAttributeIconSize 0
+
+class "script.js" as Script <<módulo común>> {
+  - API_URL : String
+  + abrirMenu()
+  + cerrarMenu()
+  + iniciarBuscador()
+  + abrirBuscador()
+  + cerrarBuscador()
+  + buscar(q : String)
+}
+
+class "index.js" as Index <<módulo>> {
+  + cargarDestacados()
+}
+
+class "adultos.js / niños.js / otros.js" as Catalogo <<módulo>> {
+  + cargarProductos()
+}
+
+class "contacto.js" as Contacto <<módulo>> {
+  - API_WA : String
+  - productos : List
+  - contadorItems : int
+  + cargarOpcionesProductos()
+  + agregarProducto()
+  + quitarProducto(id : int)
+  + enviarPedido(e : Event)
+}
+
+class "API de productos" as API <<Render>> {
+  GET /api/productos
+  GET /api/productos/buscar
+}
+
+class WhatsApp <<wa.me>>
+
+Index ..> Script
+Catalogo ..> Script
+Contacto ..> Script
+Script ..> API : GET buscar
+Index ..> API : GET
+Catalogo ..> API : GET
+Contacto ..> API : GET
+Index ..> WhatsApp : consulta
+Catalogo ..> WhatsApp : consulta
+Contacto ..> WhatsApp : enviarPedido()
+@enduml

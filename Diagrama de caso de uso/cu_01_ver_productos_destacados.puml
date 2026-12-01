@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+title CU: Ver productos destacados
+actor Cliente
+rectangle "Sistema Camisetas Premium" {
+  usecase "Ver productos destacados" as UC
+  usecase "Mostrar “No hay productos destacados.”" as A1
+  usecase "Mostrar “Error al cargar productos.”" as A2
+}
+Cliente --> UC
+A1 ..> UC : extend
+A2 ..> UC : extend
+@enduml

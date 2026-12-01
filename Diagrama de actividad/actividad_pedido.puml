@@ -1,0 +1,49 @@
+@startuml
+title Hacer pedido por WhatsApp
+|Cliente|
+start
+:Ir a "Contacto";
+|Sistema|
+:Cargar opciones de producto desde la API;
+:Mostrar la primera fila de producto;
+|Cliente|
+:Completar nombre, teléfono, ciudad, dirección y comentarios;
+repeat
+  :Elegir producto, talle y cantidad;
+  if (¿Agregar otro producto?) then (sí)
+    |Sistema|
+    :Agregar nueva fila;
+    |Cliente|
+  endif
+  if (¿Quitar un producto? (filas 2 en adelante)) then (sí)
+    |Sistema|
+    :Eliminar la fila;
+    |Cliente|
+  endif
+repeat while (¿Seguir editando productos?) is (sí) not (no)
+:Seleccionar "Enviar pedido por WhatsApp";
+|Sistema|
+:Validar datos;
+if (¿Datos obligatorios completos?) then (sí)
+  if (¿Eligió al menos un producto?) then (sí)
+    :Armar el mensaje del pedido;
+    :Abrir wa.me con el mensaje;
+    if (¿Tiene la aplicación instalada?) then (sí)
+      :Abrir WhatsApp;
+    else (no)
+      :Abrir WhatsApp Web;
+    endif
+    |Cliente|
+    :Enviar el pedido;
+    |WhatsApp|
+    :Recibir el pedido;
+  else (no)
+    |Sistema|
+    :Alerta "Seleccioná al menos un producto.";
+  endif
+else (no)
+  |Sistema|
+  :No enviar el pedido;
+endif
+stop
+@enduml

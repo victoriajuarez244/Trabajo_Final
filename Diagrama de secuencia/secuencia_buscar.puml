@@ -1,0 +1,33 @@
+@startuml
+title Buscar producto
+actor Cliente
+participant "Navegador\n(script.js)" as Web
+participant "API\n(routes/productos.js)" as API
+database "MongoDB" as DB
+
+Cliente -> Web : Clic en el ícono de búsqueda
+Web -> Web : abrirBuscador()
+Cliente -> Web : Escribe el nombre del producto
+Web -> Web : clearTimeout; q = texto.trim()
+alt q tiene menos de 2 caracteres
+  Web --> Cliente : Oculta los resultados (no busca)
+else q tiene 2 o más caracteres
+  Web -> Web : esperar 300 ms → buscar(q)
+  Web --> Cliente : "Buscando..."
+  Web -> API : GET /api/productos/buscar?q=...
+  alt la API responde
+    API -> DB : Producto.find({activo: true,\nnombre ~ q (sin distinguir mayúsculas)}).limit(6)
+    DB --> API : coincidencias
+    API --> Web : JSON
+    alt hay coincidencias
+      Web --> Cliente : Hasta 6 resultados (imagen, nombre, precio · código)
+      Cliente -> Web : Elige un resultado
+      Web --> Cliente : Abre la página de la categoría del producto
+    else sin coincidencias
+      Web --> Cliente : "No se encontraron productos"
+    end
+  else error
+    Web --> Cliente : "Error al buscar"
+  end
+end
+@enduml

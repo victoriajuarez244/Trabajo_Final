@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+title CU: Ver catálogo por categoría
+actor Cliente
+rectangle "Sistema Camisetas Premium" {
+  usecase "Ver catálogo por categoría" as UC
+  usecase "Mostrar “No hay productos disponibles.”" as A1
+  usecase "Mostrar “Error al cargar productos.”" as A2
+}
+Cliente --> UC
+A1 ..> UC : extend
+A2 ..> UC : extend
+@enduml

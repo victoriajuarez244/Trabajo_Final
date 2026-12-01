@@ -1,0 +1,17 @@
+@startuml
+left to right direction
+title CU: Hacer pedido
+actor Cliente
+actor WhatsApp
+rectangle "Sistema Camisetas Premium" {
+  usecase "Hacer pedido" as UC
+  usecase "Agregar producto al pedido" as I1
+  usecase "Validar datos del pedido" as I2
+  usecase "Enviar pedido por WhatsApp" as I3
+}
+Cliente --> UC
+UC ..> I1 : include
+UC ..> I2 : include
+UC ..> I3 : include
+I3 --> WhatsApp
+@enduml

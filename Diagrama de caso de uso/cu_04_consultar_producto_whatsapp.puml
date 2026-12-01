@@ -1,0 +1,13 @@
+@startuml
+left to right direction
+title CU: Consultar producto por WhatsApp
+actor Cliente
+actor WhatsApp
+rectangle "Sistema Camisetas Premium" {
+  usecase "Consultar producto por WhatsApp" as UC
+  usecase "Abrir WhatsApp Web" as A1
+}
+Cliente --> UC
+UC --> WhatsApp
+A1 ..> UC : extend
+@enduml

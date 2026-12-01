@@ -1,0 +1,11 @@
+@startuml
+left to right direction
+title CU: Ver información de contacto
+actor Cliente
+rectangle "Sistema Camisetas Premium" {
+  usecase "Ver información de contacto" as UC
+  usecase "Ir al formulario de pedido" as A1
+}
+Cliente --> UC
+A1 ..> UC : extend
+@enduml
