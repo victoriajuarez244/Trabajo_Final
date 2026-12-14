@@ -1,0 +1,69 @@
+@startuml
+title Diagrama de clases – Dominio
+skinparam classAttributeIconSize 0
+
+class Producto {
+  - id : String
+  - nombre : String
+  - codigo : String
+  - categoria : Categoria
+  - precio : Number
+  - imagenUrl : String
+  - imagenPublicId : String
+  - destacado : boolean
+  - activo : boolean
+  - createdAt : Date
+  - updatedAt : Date
+  + estaActivo() : boolean
+  + esDestacado() : boolean
+  + tienePrecio() : boolean
+  + getPrecioFormateado() : String
+  + getDescripcion() : String
+}
+
+class Pedido {
+  - nombre : String
+  - telefono : String
+  - ciudad : String
+  - direccion : String
+  - comentarios : String
+  - items : List<ItemPedido>
+  + agregarItem(item : ItemPedido) : void
+  + quitarItem(indice : int) : void
+  + cantidadItems() : int
+  + tieneProductos() : boolean
+  + datosCompletos() : boolean
+  + validar() : boolean
+  + getComentarios() : String
+}
+
+class ItemPedido {
+  - producto : String
+  - talle : Talle
+  - cantidad : int
+  + tieneProducto() : boolean
+  + getDescripcion() : String
+}
+
+enum Categoria {
+  adultos
+  ninos
+  otros
+}
+
+enum Talle {
+  XS
+  S
+  M
+  L
+  XL
+  XXL
+  Único
+}
+
+Producto -down-> Categoria : pertenece a
+Pedido "1" *-down- "1..*" ItemPedido : contiene
+ItemPedido -down-> Talle
+ItemPedido .left.> Producto : referencia\n(nombre y código)
+Producto -[hidden]right-> Pedido
+@enduml

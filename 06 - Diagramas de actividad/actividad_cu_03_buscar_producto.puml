@@ -1,0 +1,25 @@
+@startuml
+title CU-03 Buscar producto
+start
+:Seleccionar el ícono de búsqueda;
+:Escribir el nombre del producto;
+if (¿2 o más caracteres?) then (sí)
+  :Esperar 300 ms;
+  :Mostrar "Buscando...";
+  :GET /api/productos/buscar?q=...;
+  if (¿La API responde correctamente?) then (sí)
+    if (¿Hay coincidencias?) then (sí)
+      :Mostrar hasta 6 resultados;
+      :Elegir un resultado;
+      :Abrir la página de la categoría del producto;
+    else (no)
+      :Mostrar "No se encontraron productos";
+    endif
+  else (no)
+    :Mostrar "Error al buscar";
+  endif
+else (no)
+  :Ocultar resultados (no buscar);
+endif
+stop
+@enduml

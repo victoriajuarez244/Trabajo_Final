@@ -1,0 +1,50 @@
+@startuml
+title Diagrama de clases – Backend (API)
+skinparam classAttributeIconSize 0
+
+class Server <<Express>> {
+  - puerto : int
+  - origenesPermitidos : List<String>
+  + iniciar() : void
+  + configurarCors() : void
+  + conectarMongoDB() : void
+  + health() : EstadoServidor
+}
+
+class ProductosRouter <<ruta /api/productos>> {
+  + listar(categoria : String, destacado : String) : List<Producto>
+  + buscar(q : String) : List<Producto>
+}
+
+class ProductoModel <<Mongoose>> {
+  - coleccion : String
+  + buscarActivos(categoria : String, destacado : boolean) : List<Producto>
+  + buscarPorNombre(q : String, limite : int) : List<Producto>
+}
+
+class CloudinaryUpload <<configuración>> {
+  - carpeta : String
+  - formatosPermitidos : List<String>
+  - anchoMaximo : int
+  - altoMaximo : int
+  + configurar() : void
+  + subirImagen(archivo : Archivo) : ImagenSubida
+}
+
+note bottom of CloudinaryUpload
+  Devuelve imagenUrl e imagenPublicId,
+  que se guardan en Producto.
+  Quedó preparada; ninguna ruta la usa todavía.
+end note
+
+note right of ProductoModel
+  buscarActivos: solo productos activos,
+  del más nuevo al más antiguo.
+  buscarPorNombre: coincidencia parcial,
+  sin distinguir mayúsculas, solo activos.
+end note
+
+Server --> ProductosRouter : monta en /api/productos
+ProductosRouter --> ProductoModel : consulta
+ProductoModel ..> CloudinaryUpload : imagenUrl apunta a\nuna imagen alojada
+@enduml

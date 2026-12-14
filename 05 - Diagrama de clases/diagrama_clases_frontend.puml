@@ -1,0 +1,84 @@
+@startuml
+title Diagrama de clases – Frontend
+skinparam classAttributeIconSize 0
+top to bottom direction
+
+class PaginaInicio <<index.js>> {
+  + cargarDestacados() : void
+  + mostrarProductos(productos : List<Producto>) : void
+  + mostrarMensaje(texto : String) : void
+}
+
+class PaginaCatalogo <<adultos.js, niños.js, otros.js>> {
+  - categoria : Categoria
+  + cargarProductos() : void
+  + mostrarProductos(productos : List<Producto>) : void
+  + mostrarMensaje(texto : String) : void
+}
+
+class FormularioPedido <<contacto.js>> {
+  - pedido : Pedido
+  - productosDisponibles : List<Producto>
+  - contadorItems : int
+  + cargarOpcionesProductos() : void
+  + agregarProducto() : void
+  + quitarProducto(id : int) : void
+  + leerFormulario() : Pedido
+  + enviarPedido() : void
+  + mostrarAlerta(texto : String) : void
+}
+
+class WhatsAppService {
+  - numeroContacto : String
+  + armarMensajeConsulta(producto : Producto) : String
+  + armarMensajePedido(pedido : Pedido) : String
+  + abrirChat(mensaje : String) : void
+}
+
+class ApiProductos <<script.js>> {
+  - urlBase : String
+  + obtenerDestacados() : List<Producto>
+  + obtenerPorCategoria(categoria : Categoria) : List<Producto>
+  + obtenerTodos() : List<Producto>
+  + buscar(q : String) : List<Producto>
+}
+
+class Buscador <<script.js>> {
+  - textoBusqueda : String
+  - minimoCaracteres : int
+  - esperaMs : int
+  - resultados : List<Producto>
+  + abrirBuscador() : void
+  + cerrarBuscador() : void
+  + alEscribir(texto : String) : void
+  + buscar(q : String) : void
+  + mostrarResultados(productos : List<Producto>) : void
+  + mostrarMensaje(texto : String) : void
+}
+
+class MenuNavegacion <<script.js>> {
+  - abierto : boolean
+  + abrirMenu() : void
+  + cerrarMenu() : void
+}
+
+note bottom of Buscador
+  Al elegir un resultado se abre
+  la página de la categoría del producto.
+end note
+
+note bottom of WhatsAppService
+  En el código, el enlace de consulta se arma al
+  mostrar cada tarjeta y el pedido en contacto.js.
+end note
+
+PaginaInicio -down-> ApiProductos : obtenerDestacados()
+PaginaCatalogo -down-> ApiProductos : obtenerPorCategoria()
+FormularioPedido -down-> ApiProductos : obtenerTodos()
+Buscador -up-> ApiProductos : buscar(q)
+PaginaInicio ..> WhatsAppService : consulta
+PaginaCatalogo ..> WhatsAppService : consulta
+FormularioPedido ..> WhatsAppService : pedido
+WhatsAppService -[hidden]right-> ApiProductos
+Buscador -[hidden]right-> MenuNavegacion
+@enduml

@@ -1,0 +1,17 @@
+@startuml
+title CU-02 Ver catálogo por categoría
+start
+:Seleccionar Adultos / Niños / Otros;
+:Mostrar "Cargando productos...";
+:GET /api/productos?categoria=...;
+if (¿La API responde correctamente?) then (sí)
+  if (¿Hay productos?) then (sí)
+    :Mostrar imagen, nombre, código, precio\ny botón "Consultar por WhatsApp";
+  else (no)
+    :Mostrar "No hay productos disponibles.";
+  endif
+else (no)
+  :Mostrar "Error al cargar productos.";
+endif
+stop
+@enduml
