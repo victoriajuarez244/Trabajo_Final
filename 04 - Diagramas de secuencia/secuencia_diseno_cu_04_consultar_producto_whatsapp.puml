@@ -1,0 +1,23 @@
+@startuml
+title CU-04 Consultar producto por WhatsApp – Secuencia de diseño
+actor Cliente
+participant ":PaginaInicio /\n:PaginaCatalogo" as PG
+participant ":WhatsAppService" as WS
+participant ":Producto" as P
+actor "WhatsApp\n(wa.me)" as WA
+
+Cliente -> PG : selecciona "Consultar por WhatsApp" en un producto
+PG -> WS : armarMensajeConsulta(producto)
+WS -> P : getDescripcion()
+P --> WS : String
+note right of P : "{nombre} ({código})"
+WS --> PG : String
+PG -> WS : abrirChat(mensaje)
+WS -> WA : abre wa.me/5493413005198?text=mensaje\n"Hola! Quiero consultar por {nombre} ({código})"
+alt tiene la aplicación instalada
+  WA --> Cliente : abre WhatsApp con el mensaje prearmado
+else sin aplicación
+  WA --> Cliente : abre WhatsApp Web con el mensaje prearmado
+end
+Cliente -> WA : envía la consulta
+@enduml

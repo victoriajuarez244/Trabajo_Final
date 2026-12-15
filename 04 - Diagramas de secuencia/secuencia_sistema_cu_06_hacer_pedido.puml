@@ -1,0 +1,45 @@
+@startuml
+title CU-06 Hacer pedido – Secuencia de sistema
+actor Cliente
+participant "Sistema\nCamisetas Premium" as Sistema
+actor WhatsApp
+
+== Al abrir el formulario ==
+Cliente -> Sistema : Abre la sección "Contacto"
+alt se obtienen los productos del catálogo
+  Sistema --> Cliente : Formulario con una fila de producto y la lista de productos activos : Pantalla
+else error
+  Sistema --> Cliente : Formulario con una fila de producto (solo la opción "Otro") : Pantalla
+end
+
+== Armado del pedido ==
+Cliente -> Sistema : Completa nombre, teléfono, ciudad, dirección y comentarios (datos : Texto)
+loop por cada producto
+  Cliente -> Sistema : Elige producto, talle y cantidad (producto : Texto, talle : Talle, cantidad : Entero)
+  Sistema --> Cliente : Fila del pedido actualizada : ItemPedido
+  opt agregar otro producto
+    Cliente -> Sistema : Selecciona "Agregar producto"
+    Sistema --> Cliente : Nueva fila de producto : ItemPedido
+  end
+  opt quitar un producto (solo desde la fila 2)
+    Cliente -> Sistema : Selecciona el ícono de eliminar
+    Sistema --> Cliente : Pedido sin esa fila : Pedido
+  end
+end
+
+== Envío ==
+Cliente -> Sistema : Selecciona "Enviar pedido por WhatsApp"
+alt faltan datos obligatorios
+  Sistema --> Cliente : Pedido no enviado; solicita completar los datos : Texto
+else no eligió ningún producto
+  Sistema --> Cliente : "Seleccioná al menos un producto." : Texto
+else datos válidos
+  Sistema -> WhatsApp : Mensaje del pedido (cliente, productos con talle y cantidad, comentarios) : Texto
+  alt el cliente tiene la aplicación instalada
+    WhatsApp --> Cliente : Chat abierto en la aplicación con el mensaje prearmado : Pantalla
+  else el cliente no tiene la aplicación
+    WhatsApp --> Cliente : Chat abierto en WhatsApp Web con el mensaje prearmado : Pantalla
+  end
+  Cliente -> WhatsApp : Envía el pedido (mensaje : Texto)
+end
+@enduml

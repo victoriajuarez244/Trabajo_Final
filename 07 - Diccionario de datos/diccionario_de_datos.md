@@ -86,3 +86,18 @@ El pedido se arma en el formulario de “Contacto” y se envía por WhatsApp. E
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Texto | Credenciales de Cloudinary |
 | `API_URL` | Texto (URL) | Dirección de la API que usa el sitio |
 | Número de contacto | Texto | Número de WhatsApp del comercio |
+
+## 8. Tipos auxiliares de los diagramas
+
+Tipos que aparecen en los diagramas de clases y de secuencia y que no son datos propios del negocio.
+
+| Tipo | Definición | Dónde se usa |
+|---|---|---|
+| `EstadoServidor` | Objeto `{ status: Texto }` (ver sección 5) | `Server.health()` |
+| `Archivo` | Imagen a subir a Cloudinary (formatos jpg, jpeg, png o webp) | `CloudinaryUpload.subirImagen()` |
+| `ImagenSubida` | Objeto `{ imagenUrl: Texto (URL), imagenPublicId: Texto }` | `CloudinaryUpload.subirImagen()` |
+| `Lista<T>` | Secuencia de elementos de tipo `T` | Respuestas de la API y del sistema |
+| `Pantalla` | Vista que el sistema muestra al cliente | Diagramas de secuencia de sistema |
+| `Entero` | Número entero | Cantidad de `ItemPedido` |
+
+**Nota:** el identificador `_id` de la base se representa como `id` en el diagrama de clases del dominio.

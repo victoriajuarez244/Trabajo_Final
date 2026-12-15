@@ -1,0 +1,21 @@
+@startuml
+title CU-05 Ver información de contacto – Secuencia de diseño
+actor Cliente
+participant ":MenuNavegacion" as M
+participant ":FormularioPedido\n(página Contacto)" as F
+
+opt pantalla chica (menú lateral)
+  Cliente -> M : abrirMenu()
+end
+Cliente -> M : selecciona "Contacto"
+opt pantalla chica (menú lateral)
+  M -> M : cerrarMenu()
+end
+M -> F : abre la página "Contacto"
+F --> Cliente : muestra "ATENCIÓN PERSONALIZADA" y las tarjetas\nde WhatsApp, Instagram y Envíos seguros
+F --> Cliente : muestra el formulario "Hacer un pedido"
+opt selecciona "Hacer pedido" en Envíos seguros
+  Cliente -> F : enlace al formulario
+  F --> Cliente : desplaza la página hasta el formulario
+end
+@enduml

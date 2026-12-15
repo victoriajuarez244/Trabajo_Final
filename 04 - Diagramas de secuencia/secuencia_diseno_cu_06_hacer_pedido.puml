@@ -1,0 +1,83 @@
+@startuml
+title CU-06 Hacer pedido – Secuencia de diseño
+actor Cliente
+participant ":FormularioPedido" as F
+participant ":Pedido" as PE
+participant ":ItemPedido" as IT
+participant ":WhatsAppService" as WS
+participant ":ApiProductos" as API
+participant ":ProductosRouter" as RT
+participant ":ProductoModel" as PM
+database "MongoDB" as DB
+actor "WhatsApp\n(wa.me)" as WA
+
+== Al abrir el formulario ==
+Cliente -> F : abre la página "Contacto"
+F -> F : cargarOpcionesProductos()
+F -> API : obtenerTodos()
+alt la API responde
+  API -> RT : listar(categoria = null, destacado = null)
+  RT -> PM : buscarActivos(categoria = null, destacado = null)
+  PM -> DB : buscar productos activos
+  DB --> PM : productos
+  PM --> RT : List<Producto>
+  RT --> API : List<Producto>
+  API --> F : List<Producto> (productosDisponibles)
+else error
+  F -> F : productosDisponibles = [] (solo queda la opción "Otro")
+end
+F -> F : agregarProducto()
+note right of F : primera fila
+
+== Armado del pedido ==
+Cliente -> F : completa nombre, teléfono, ciudad,\ndirección y comentarios
+loop por cada producto
+  Cliente -> F : elige producto, talle y cantidad
+  opt agregar otro
+    Cliente -> F : "Agregar producto"
+    F -> F : agregarProducto()
+  end
+  opt quitar (solo filas 2 en adelante)
+    Cliente -> F : ícono de eliminar
+    F -> F : quitarProducto(id)
+  end
+end
+
+== Envío ==
+Cliente -> F : "Enviar pedido por WhatsApp"
+F -> F : enviarPedido()
+F -> F : pedido = leerFormulario()
+loop por cada fila del formulario
+  F -> PE : agregarItem(item)
+end
+F -> PE : validar()
+PE -> PE : datosCompletos()
+PE -> PE : tieneProductos()
+loop por cada item
+  PE -> IT : tieneProducto()
+  IT --> PE : boolean
+end
+PE --> F : boolean
+alt faltan datos obligatorios (datosCompletos() = false)
+  F --> Cliente : no envía el pedido; solicita completar los datos
+else no eligió ningún producto (tieneProductos() = false)
+  F -> F : mostrarAlerta("Seleccioná al menos un producto.")
+else datos válidos
+  F -> WS : armarMensajePedido(pedido)
+  WS -> PE : getComentarios()
+  PE --> WS : String ("Ninguno" si está vacío)
+  loop por cada item
+    WS -> IT : getDescripcion()
+    IT --> WS : String
+  end
+  WS --> F : String (mensaje)
+  F -> WS : abrirChat(mensaje)
+  WS -> WA : abre wa.me/5493413005198?text=mensaje
+  alt tiene la aplicación instalada
+    WA --> Cliente : abre WhatsApp con el mensaje prearmado
+  else sin aplicación
+    WA --> Cliente : abre WhatsApp Web con el mensaje prearmado
+  end
+  Cliente -> WA : envía el pedido
+end
+@enduml

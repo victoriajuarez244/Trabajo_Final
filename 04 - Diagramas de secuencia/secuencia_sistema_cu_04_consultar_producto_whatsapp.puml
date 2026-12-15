@@ -1,0 +1,15 @@
+@startuml
+title CU-04 Consultar producto por WhatsApp – Secuencia de sistema
+actor Cliente
+participant "Sistema\nCamisetas Premium" as Sistema
+actor WhatsApp
+
+Cliente -> Sistema : Selecciona "Consultar por WhatsApp" en un producto
+Sistema -> WhatsApp : Mensaje de consulta\n"Hola! Quiero consultar por {nombre} ({código})" : Texto
+alt el cliente tiene la aplicación instalada
+  WhatsApp --> Cliente : Chat abierto en la aplicación con el mensaje prearmado : Pantalla
+else el cliente no tiene la aplicación
+  WhatsApp --> Cliente : Chat abierto en WhatsApp Web con el mensaje prearmado : Pantalla
+end
+Cliente -> WhatsApp : Envía la consulta (mensaje : Texto)
+@enduml

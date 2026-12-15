@@ -1,0 +1,17 @@
+@startuml
+title CU-01 Ver productos destacados – Secuencia de sistema
+actor Cliente
+participant "Sistema\nCamisetas Premium" as Sistema
+
+Cliente -> Sistema : Ingresa al sitio
+Sistema --> Cliente : "Cargando productos..." : Texto
+alt se obtienen los productos
+  alt hay productos destacados
+    Sistema --> Cliente : Productos destacados y activos (más nuevos primero) con imagen,\nnombre, código, precio y botón "Consultar por WhatsApp" : Lista<Producto>
+  else no hay productos destacados
+    Sistema --> Cliente : "No hay productos destacados." : Texto
+  end
+else error / no se pueden obtener los productos
+  Sistema --> Cliente : "Error al cargar productos." : Texto
+end
+@enduml

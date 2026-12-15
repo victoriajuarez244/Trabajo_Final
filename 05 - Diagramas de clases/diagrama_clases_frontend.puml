@@ -4,6 +4,7 @@ skinparam classAttributeIconSize 0
 top to bottom direction
 
 class PaginaInicio <<index.js>> {
+  - productos : List<Producto>
   + cargarDestacados() : void
   + mostrarProductos(productos : List<Producto>) : void
   + mostrarMensaje(texto : String) : void

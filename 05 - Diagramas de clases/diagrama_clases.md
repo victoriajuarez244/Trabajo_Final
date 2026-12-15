@@ -105,6 +105,8 @@ class Server <<Express>> {
 }
 
 class ProductosRouter <<ruta /api/productos>> {
+  - ruta : String
+  - limiteBusqueda : int
   + listar(categoria : String, destacado : String) : List<Producto>
   + buscar(q : String) : List<Producto>
 }
@@ -139,7 +141,7 @@ end note
 
 Server --> ProductosRouter : monta en /api/productos
 ProductosRouter --> ProductoModel : consulta
-ProductoModel ..> CloudinaryUpload : imagenUrl apunta a\nuna imagen alojada
+CloudinaryUpload ..up.> ProductoModel : imagenUrl e imagenPublicId\nse guardan en el producto
 @enduml
 ```
 
@@ -161,6 +163,7 @@ skinparam classAttributeIconSize 0
 top to bottom direction
 
 class PaginaInicio <<index.js>> {
+  - productos : List<Producto>
   + cargarDestacados() : void
   + mostrarProductos(productos : List<Producto>) : void
   + mostrarMensaje(texto : String) : void

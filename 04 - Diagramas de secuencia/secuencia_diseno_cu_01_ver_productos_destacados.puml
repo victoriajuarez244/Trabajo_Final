@@ -1,0 +1,37 @@
+@startuml
+title CU-01 Ver productos destacados – Secuencia de diseño
+actor Cliente
+participant ":PaginaInicio" as PI
+participant ":ApiProductos" as API
+participant ":ProductosRouter" as RT
+participant ":ProductoModel" as PM
+database "MongoDB" as DB
+participant ":Producto" as P
+participant ":WhatsAppService" as WS
+
+Cliente -> PI : cargarDestacados()
+PI -> PI : mostrarMensaje("Cargando productos...")
+PI -> API : obtenerDestacados()
+alt la API responde
+  API -> RT : listar(categoria = null, destacado = "true")
+  RT -> PM : buscarActivos(categoria = null, destacado = true)
+  PM -> DB : buscar productos activos y destacados\n(más nuevos primero)
+  DB --> PM : productos
+  PM --> RT : List<Producto>
+  RT --> API : List<Producto>
+  API --> PI : List<Producto>
+  alt hay productos
+    PI -> PI : mostrarProductos(productos)
+    loop por cada producto
+      PI -> P : getPrecioFormateado()
+      P --> PI : String
+      PI -> WS : armarMensajeConsulta(producto)
+      WS --> PI : String
+    end
+  else no hay productos
+    PI -> PI : mostrarMensaje("No hay productos destacados.")
+  end
+else error / la API no responde
+  PI -> PI : mostrarMensaje("Error al cargar productos.")
+end
+@enduml

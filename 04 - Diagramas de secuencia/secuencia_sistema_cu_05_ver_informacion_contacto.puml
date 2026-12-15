@@ -1,0 +1,13 @@
+@startuml
+title CU-05 Ver información de contacto – Secuencia de sistema
+actor Cliente
+participant "Sistema\nCamisetas Premium" as Sistema
+
+Cliente -> Sistema : Selecciona "Contacto" en el menú
+Sistema --> Cliente : Tarjetas de WhatsApp, Instagram y Envíos seguros : Pantalla
+Sistema --> Cliente : Formulario "Hacer un pedido" : Pantalla
+opt el cliente selecciona "Hacer pedido" en Envíos seguros
+  Cliente -> Sistema : Selecciona "Hacer pedido"
+  Sistema --> Cliente : Página desplazada hasta el formulario : Pantalla
+end
+@enduml

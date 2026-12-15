@@ -1,202 +1,494 @@
 # Diagramas de secuencia
 
+Cada caso de uso se presenta en dos niveles:
+
+- **Secuencia de sistema:** muestra solo al actor y al sistema como una caja negra. No incluye eventos del navegador, rutas ni nombres de archivos. Cada respuesta del sistema indica el tipo de dato que devuelve.
+- **Secuencia de diseño:** muestra los objetos que colaboran dentro del sistema, con las clases y los métodos de los [diagramas de clases](../05%20-%20Diagramas%20de%20clases/diagrama_clases.md).
+
+**Tipos de dato de las respuestas** (los de producto y pedido son los del [diccionario de datos](../07%20-%20Diccionario%20de%20datos/diccionario_de_datos.md)):
+
+| Tipo | Significado |
+|---|---|
+| `Texto` | Mensaje o cadena de caracteres |
+| `Pantalla` | Vista que el sistema muestra al actor |
+| `Lista<Producto>` | Productos activos devueltos para mostrar |
+| `Categoria`, `Talle` | Valores permitidos de las enumeraciones |
+| `ItemPedido`, `Pedido` | Una fila del pedido y el pedido completo |
+| `Entero` | Número entero (cantidad) |
+
+Los casos de uso CU-07 (Agregar producto al pedido), CU-08 (Validar datos del pedido) y CU-09 (Enviar pedido por WhatsApp) son `include` de CU-06 y se muestran dentro de sus diagramas, en las etapas de armado, validación y envío.
+
 ## CU-01 Ver productos destacados
+
+### Secuencia de sistema
 
 ```plantuml
 @startuml
-title CU-01 Ver productos destacados
+title CU-01 Ver productos destacados – Secuencia de sistema
 actor Cliente
-participant "Navegador\n(index.html + index.js)" as Web
-participant "API\n(routes/productos.js)" as API
-database "MongoDB" as DB
+participant "Sistema\nCamisetas Premium" as Sistema
 
-Cliente -> Web : Ingresa al sitio
-Web -> Web : DOMContentLoaded → cargarDestacados()
-Web --> Cliente : "Cargando productos..."
-Web -> API : GET /api/productos?destacado=true
-alt la API responde
-  API -> DB : Producto.find({activo: true, destacado})\nordenado por fecha (más nuevos primero)
-  DB --> API : productos
-  API --> Web : JSON
-  alt hay productos
-    Web --> Cliente : Tarjetas con imagen (carga diferida),\nnombre, código, precio y botón "Consultar por WhatsApp"
-  else no hay productos
-    Web --> Cliente : "No hay productos destacados."
+Cliente -> Sistema : Ingresa al sitio
+Sistema --> Cliente : "Cargando productos..." : Texto
+alt se obtienen los productos
+  alt hay productos destacados
+    Sistema --> Cliente : Productos destacados y activos (más nuevos primero) con imagen,\nnombre, código, precio y botón "Consultar por WhatsApp" : Lista<Producto>
+  else no hay productos destacados
+    Sistema --> Cliente : "No hay productos destacados." : Texto
   end
-else error / la API no responde
-  Web --> Cliente : "Error al cargar productos."
+else error / no se pueden obtener los productos
+  Sistema --> Cliente : "Error al cargar productos." : Texto
 end
 @enduml
 ```
 
-![CU-01 Ver productos destacados](secuencia_cu_01_ver_productos_destacados.png)
+![CU-01 Ver productos destacados – Secuencia de sistema](secuencia_sistema_cu_01_ver_productos_destacados.png)
+
+### Secuencia de diseño
+
+```plantuml
+@startuml
+title CU-01 Ver productos destacados – Secuencia de diseño
+actor Cliente
+participant ":PaginaInicio" as PI
+participant ":ApiProductos" as API
+participant ":ProductosRouter" as RT
+participant ":ProductoModel" as PM
+database "MongoDB" as DB
+participant ":Producto" as P
+participant ":WhatsAppService" as WS
+
+Cliente -> PI : cargarDestacados()
+PI -> PI : mostrarMensaje("Cargando productos...")
+PI -> API : obtenerDestacados()
+alt la API responde
+  API -> RT : listar(categoria = null, destacado = "true")
+  RT -> PM : buscarActivos(categoria = null, destacado = true)
+  PM -> DB : buscar productos activos y destacados\n(más nuevos primero)
+  DB --> PM : productos
+  PM --> RT : List<Producto>
+  RT --> API : List<Producto>
+  API --> PI : List<Producto>
+  alt hay productos
+    PI -> PI : mostrarProductos(productos)
+    loop por cada producto
+      PI -> P : getPrecioFormateado()
+      P --> PI : String
+      PI -> WS : armarMensajeConsulta(producto)
+      WS --> PI : String
+    end
+  else no hay productos
+    PI -> PI : mostrarMensaje("No hay productos destacados.")
+  end
+else error / la API no responde
+  PI -> PI : mostrarMensaje("Error al cargar productos.")
+end
+@enduml
+```
+
+![CU-01 Ver productos destacados – Secuencia de diseño](secuencia_diseno_cu_01_ver_productos_destacados.png)
 
 ## CU-02 Ver catálogo por categoría
 
+### Secuencia de sistema
+
 ```plantuml
 @startuml
-title CU-02 Ver catálogo por categoría
+title CU-02 Ver catálogo por categoría – Secuencia de sistema
 actor Cliente
-participant "Navegador\n(adultos / niños / otros .html + .js)" as Web
-participant "API\n(routes/productos.js)" as API
-database "MongoDB" as DB
+participant "Sistema\nCamisetas Premium" as Sistema
 
-Cliente -> Web : Selecciona "Adultos", "Niños" u "Otros" en el menú
-Web -> Web : DOMContentLoaded → cargarProductos()
-Web --> Cliente : "Cargando productos..."
-Web -> API : GET /api/productos?categoria=adultos | ninos | otros
-alt la API responde
-  API -> DB : Producto.find({activo: true, categoria})\nordenado por fecha
-  DB --> API : productos
-  API --> Web : JSON
-  alt hay productos
-    Web --> Cliente : Tarjetas con imagen (carga diferida),\nnombre, código, precio y botón "Consultar por WhatsApp"
-  else categoría vacía
-    Web --> Cliente : "No hay productos disponibles."
+Cliente -> Sistema : Selecciona "Adultos", "Niños" u "Otros" en el menú (categoría : Categoria)
+Sistema --> Cliente : "Cargando productos..." : Texto
+alt se obtienen los productos
+  alt hay productos en la categoría
+    Sistema --> Cliente : Productos activos de la categoría con imagen, nombre,\ncódigo, precio y botón "Consultar por WhatsApp" : Lista<Producto>
+  else la categoría está vacía
+    Sistema --> Cliente : "No hay productos disponibles." : Texto
   end
-else error / la API no responde
-  Web --> Cliente : "Error al cargar productos."
+else error / no se pueden obtener los productos
+  Sistema --> Cliente : "Error al cargar productos." : Texto
 end
 @enduml
 ```
 
-![CU-02 Ver catálogo por categoría](secuencia_cu_02_ver_catalogo_categoria.png)
+![CU-02 Ver catálogo por categoría – Secuencia de sistema](secuencia_sistema_cu_02_ver_catalogo_categoria.png)
+
+### Secuencia de diseño
+
+```plantuml
+@startuml
+title CU-02 Ver catálogo por categoría – Secuencia de diseño
+actor Cliente
+participant ":PaginaCatalogo" as PC
+participant ":ApiProductos" as API
+participant ":ProductosRouter" as RT
+participant ":ProductoModel" as PM
+database "MongoDB" as DB
+participant ":Producto" as P
+participant ":WhatsAppService" as WS
+
+Cliente -> PC : cargarProductos()
+PC -> PC : mostrarMensaje("Cargando productos...")
+PC -> API : obtenerPorCategoria(categoria)
+alt la API responde
+  API -> RT : listar(categoria, destacado = null)
+  RT -> PM : buscarActivos(categoria, destacado = null)
+  PM -> DB : buscar productos activos de la categoría\n(más nuevos primero)
+  DB --> PM : productos
+  PM --> RT : List<Producto>
+  RT --> API : List<Producto>
+  API --> PC : List<Producto>
+  alt hay productos
+    PC -> PC : mostrarProductos(productos)
+    loop por cada producto
+      PC -> P : getPrecioFormateado()
+      P --> PC : String
+      PC -> WS : armarMensajeConsulta(producto)
+      WS --> PC : String
+    end
+  else categoría vacía
+    PC -> PC : mostrarMensaje("No hay productos disponibles.")
+  end
+else error / la API no responde
+  PC -> PC : mostrarMensaje("Error al cargar productos.")
+end
+@enduml
+```
+
+![CU-02 Ver catálogo por categoría – Secuencia de diseño](secuencia_diseno_cu_02_ver_catalogo_categoria.png)
 
 ## CU-03 Buscar producto
 
+### Secuencia de sistema
+
 ```plantuml
 @startuml
-title CU-03 Buscar producto
+title CU-03 Buscar producto – Secuencia de sistema
 actor Cliente
-participant "Navegador\n(script.js)" as Web
-participant "API\n(routes/productos.js)" as API
-database "MongoDB" as DB
+participant "Sistema\nCamisetas Premium" as Sistema
 
-Cliente -> Web : Clic en el ícono de búsqueda
-Web -> Web : abrirBuscador()
-Cliente -> Web : Escribe el nombre del producto
-Web -> Web : clearTimeout; q = texto.trim()
-alt q tiene menos de 2 caracteres
-  Web --> Cliente : Oculta los resultados (no busca)
-else q tiene 2 o más caracteres
-  Web -> Web : esperar 300 ms → buscar(q)
-  Web --> Cliente : "Buscando..."
-  Web -> API : GET /api/productos/buscar?q=...
-  alt la API responde
-    API -> DB : Producto.find({activo: true,\nnombre ~ q (sin distinguir mayúsculas)}).limit(6)
-    DB --> API : coincidencias
-    API --> Web : JSON
+Cliente -> Sistema : Selecciona el ícono de búsqueda
+Sistema --> Cliente : Buscador abierto : Pantalla
+Cliente -> Sistema : Escribe el nombre del producto (texto : Texto)
+alt el texto tiene menos de 2 caracteres
+  Sistema --> Cliente : Resultados ocultos (no busca) : Pantalla
+else el texto tiene 2 o más caracteres
+  note over Sistema : Espera 300 ms desde la última tecla
+  Sistema --> Cliente : "Buscando..." : Texto
+  alt se obtienen los resultados
     alt hay coincidencias
-      Web --> Cliente : Hasta 6 resultados (imagen, nombre, precio · código)
-      Cliente -> Web : Elige un resultado
-      Web --> Cliente : Abre la página de la categoría del producto
+      Sistema --> Cliente : Hasta 6 productos activos (imagen, nombre, precio · código) : Lista<Producto>
+      Cliente -> Sistema : Elige un resultado
+      Sistema --> Cliente : Página de la categoría del producto : Pantalla
     else sin coincidencias
-      Web --> Cliente : "No se encontraron productos"
+      Sistema --> Cliente : "No se encontraron productos" : Texto
     end
   else error
-    Web --> Cliente : "Error al buscar"
+    Sistema --> Cliente : "Error al buscar" : Texto
   end
 end
 @enduml
 ```
 
-![CU-03 Buscar producto](secuencia_cu_03_buscar_producto.png)
+![CU-03 Buscar producto – Secuencia de sistema](secuencia_sistema_cu_03_buscar_producto.png)
+
+### Secuencia de diseño
+
+```plantuml
+@startuml
+title CU-03 Buscar producto – Secuencia de diseño
+actor Cliente
+participant ":Buscador" as B
+participant ":ApiProductos" as API
+participant ":ProductosRouter" as RT
+participant ":ProductoModel" as PM
+database "MongoDB" as DB
+participant ":Producto" as P
+
+Cliente -> B : abrirBuscador()
+Cliente -> B : alEscribir(texto)
+B -> B : q = texto sin espacios al inicio y al final\n(reinicia la espera anterior)
+alt q tiene menos de minimoCaracteres (2)
+  B -> B : mostrarResultados([])
+  note right of B : oculta los resultados; no busca
+else q tiene 2 o más caracteres
+  B -> B : espera esperaMs (300 ms)
+  B -> B : buscar(q)
+  B -> B : mostrarMensaje("Buscando...")
+  B -> API : buscar(q)
+  alt la API responde
+    API -> RT : buscar(q)
+    RT -> PM : buscarPorNombre(q, limiteBusqueda = 6)
+    PM -> DB : buscar productos activos cuyo nombre contiene q\n(sin distinguir mayúsculas), máximo 6
+    DB --> PM : coincidencias
+    PM --> RT : List<Producto>
+    RT --> API : List<Producto>
+    API --> B : List<Producto>
+    alt hay coincidencias
+      B -> B : mostrarResultados(productos)
+      loop por cada resultado
+        B -> P : getPrecioFormateado()
+        P --> B : String
+      end
+      Cliente -> B : elige un resultado
+      B --> Cliente : abre la página de la categoría del producto
+    else sin coincidencias
+      B -> B : mostrarMensaje("No se encontraron productos")
+    end
+  else error
+    B -> B : mostrarMensaje("Error al buscar")
+  end
+end
+@enduml
+```
+
+![CU-03 Buscar producto – Secuencia de diseño](secuencia_diseno_cu_03_buscar_producto.png)
 
 ## CU-04 Consultar producto por WhatsApp
 
+### Secuencia de sistema
+
 ```plantuml
 @startuml
-title CU-04 Consultar producto por WhatsApp
+title CU-04 Consultar producto por WhatsApp – Secuencia de sistema
 actor Cliente
-participant "Navegador" as Web
-participant "WhatsApp\n(wa.me)" as WA
+participant "Sistema\nCamisetas Premium" as Sistema
+actor WhatsApp
 
-note over Web
-  Al mostrar cada tarjeta, el enlace se arma con
-  encodeURIComponent(nombre) y el código del producto
-end note
-Cliente -> Web : Clic en "Consultar por WhatsApp"
-Web -> WA : Abre wa.me/543413005198?text=\n"Hola! Quiero consultar por {nombre} ({código})"
-alt tiene la aplicación instalada
-  WA --> Cliente : Abre WhatsApp con el mensaje prearmado
-else sin aplicación
-  WA --> Cliente : Abre WhatsApp Web con el mensaje prearmado
+Cliente -> Sistema : Selecciona "Consultar por WhatsApp" en un producto
+Sistema -> WhatsApp : Mensaje de consulta\n"Hola! Quiero consultar por {nombre} ({código})" : Texto
+alt el cliente tiene la aplicación instalada
+  WhatsApp --> Cliente : Chat abierto en la aplicación con el mensaje prearmado : Pantalla
+else el cliente no tiene la aplicación
+  WhatsApp --> Cliente : Chat abierto en WhatsApp Web con el mensaje prearmado : Pantalla
 end
-Cliente -> WA : Envía la consulta
+Cliente -> WhatsApp : Envía la consulta (mensaje : Texto)
 @enduml
 ```
 
-![CU-04 Consultar producto por WhatsApp](secuencia_cu_04_consultar_producto_whatsapp.png)
+![CU-04 Consultar producto por WhatsApp – Secuencia de sistema](secuencia_sistema_cu_04_consultar_producto_whatsapp.png)
+
+### Secuencia de diseño
+
+```plantuml
+@startuml
+title CU-04 Consultar producto por WhatsApp – Secuencia de diseño
+actor Cliente
+participant ":PaginaInicio /\n:PaginaCatalogo" as PG
+participant ":WhatsAppService" as WS
+participant ":Producto" as P
+actor "WhatsApp\n(wa.me)" as WA
+
+Cliente -> PG : selecciona "Consultar por WhatsApp" en un producto
+PG -> WS : armarMensajeConsulta(producto)
+WS -> P : getDescripcion()
+P --> WS : String
+note right of P : "{nombre} ({código})"
+WS --> PG : String
+PG -> WS : abrirChat(mensaje)
+WS -> WA : abre wa.me/5493413005198?text=mensaje\n"Hola! Quiero consultar por {nombre} ({código})"
+alt tiene la aplicación instalada
+  WA --> Cliente : abre WhatsApp con el mensaje prearmado
+else sin aplicación
+  WA --> Cliente : abre WhatsApp Web con el mensaje prearmado
+end
+Cliente -> WA : envía la consulta
+@enduml
+```
+
+![CU-04 Consultar producto por WhatsApp – Secuencia de diseño](secuencia_diseno_cu_04_consultar_producto_whatsapp.png)
 
 ## CU-05 Ver información de contacto
 
+### Secuencia de sistema
+
 ```plantuml
 @startuml
-title CU-05 Ver información de contacto
+title CU-05 Ver información de contacto – Secuencia de sistema
 actor Cliente
-participant "Navegador\n(contacto.html)" as Web
+participant "Sistema\nCamisetas Premium" as Sistema
 
-Cliente -> Web : Selecciona "Contacto" en el menú
-Web --> Cliente : Muestra "ATENCIÓN PERSONALIZADA" y 3 tarjetas:\nWhatsApp (Escribinos), Instagram (@camisetaspremium)\ny Envíos Seguros (Hacer pedido)
-Web --> Cliente : Muestra el formulario "Hacer un pedido"
-opt Clic en "Hacer pedido"
-  Cliente -> Web : Enlace a #formulario
-  Web --> Cliente : Desplaza la página hasta el formulario
+Cliente -> Sistema : Selecciona "Contacto" en el menú
+Sistema --> Cliente : Tarjetas de WhatsApp, Instagram y Envíos seguros : Pantalla
+Sistema --> Cliente : Formulario "Hacer un pedido" : Pantalla
+opt el cliente selecciona "Hacer pedido" en Envíos seguros
+  Cliente -> Sistema : Selecciona "Hacer pedido"
+  Sistema --> Cliente : Página desplazada hasta el formulario : Pantalla
 end
 @enduml
 ```
 
-![CU-05 Ver información de contacto](secuencia_cu_05_ver_informacion_contacto.png)
+![CU-05 Ver información de contacto – Secuencia de sistema](secuencia_sistema_cu_05_ver_informacion_contacto.png)
 
-## CU-06 Hacer pedido
+### Secuencia de diseño
 
 ```plantuml
 @startuml
-title CU-06 Hacer pedido
+title CU-05 Ver información de contacto – Secuencia de diseño
 actor Cliente
-participant "Navegador\n(contacto.html + contacto.js)" as Web
-participant "API de productos" as API
-participant "WhatsApp\n(wa.me)" as WA
+participant ":MenuNavegacion" as M
+participant ":FormularioPedido\n(página Contacto)" as F
+
+opt pantalla chica (menú lateral)
+  Cliente -> M : abrirMenu()
+end
+Cliente -> M : selecciona "Contacto"
+opt pantalla chica (menú lateral)
+  M -> M : cerrarMenu()
+end
+M -> F : abre la página "Contacto"
+F --> Cliente : muestra "ATENCIÓN PERSONALIZADA" y las tarjetas\nde WhatsApp, Instagram y Envíos seguros
+F --> Cliente : muestra el formulario "Hacer un pedido"
+opt selecciona "Hacer pedido" en Envíos seguros
+  Cliente -> F : enlace al formulario
+  F --> Cliente : desplaza la página hasta el formulario
+end
+@enduml
+```
+
+![CU-05 Ver información de contacto – Secuencia de diseño](secuencia_diseno_cu_05_ver_informacion_contacto.png)
+
+## CU-06 Hacer pedido
+
+### Secuencia de sistema
+
+```plantuml
+@startuml
+title CU-06 Hacer pedido – Secuencia de sistema
+actor Cliente
+participant "Sistema\nCamisetas Premium" as Sistema
+actor WhatsApp
 
 == Al abrir el formulario ==
-Web -> Web : DOMContentLoaded
-Web -> API : GET /api/productos (cargarOpcionesProductos)
-alt la API responde
-  API --> Web : lista de productos activos
+Cliente -> Sistema : Abre la sección "Contacto"
+alt se obtienen los productos del catálogo
+  Sistema --> Cliente : Formulario con una fila de producto y la lista de productos activos : Pantalla
 else error
-  Web -> Web : productos = [] (solo queda la opción "Otro")
+  Sistema --> Cliente : Formulario con una fila de producto (solo la opción "Otro") : Pantalla
 end
-Web -> Web : agregarProducto() — primera fila
 
 == Armado del pedido ==
-Cliente -> Web : Completa nombre, teléfono, ciudad, dirección y comentarios
+Cliente -> Sistema : Completa nombre, teléfono, ciudad, dirección y comentarios (datos : Texto)
 loop por cada producto
-  Cliente -> Web : Selecciona producto, talle y cantidad
-  opt agregar otro
-    Cliente -> Web : Clic en "Agregar producto"
-    Web -> Web : agregarProducto() — nueva fila
+  Cliente -> Sistema : Elige producto, talle y cantidad (producto : Texto, talle : Talle, cantidad : Entero)
+  Sistema --> Cliente : Fila del pedido actualizada : ItemPedido
+  opt agregar otro producto
+    Cliente -> Sistema : Selecciona "Agregar producto"
+    Sistema --> Cliente : Nueva fila de producto : ItemPedido
   end
-  opt quitar (solo filas 2 en adelante)
-    Cliente -> Web : Clic en el ícono de eliminar
-    Web -> Web : quitarProducto(id)
+  opt quitar un producto (solo desde la fila 2)
+    Cliente -> Sistema : Selecciona el ícono de eliminar
+    Sistema --> Cliente : Pedido sin esa fila : Pedido
   end
 end
 
 == Envío ==
-Cliente -> Web : Clic en "Enviar pedido por WhatsApp"
-Web -> Web : enviarPedido(e) — validar datos
+Cliente -> Sistema : Selecciona "Enviar pedido por WhatsApp"
 alt faltan datos obligatorios
-  Web --> Cliente : No envía el pedido
+  Sistema --> Cliente : Pedido no enviado; solicita completar los datos : Texto
 else no eligió ningún producto
-  Web --> Cliente : Alerta "Seleccioná al menos un producto."
+  Sistema --> Cliente : "Seleccioná al menos un producto." : Texto
 else datos válidos
-  Web -> Web : Arma el mensaje (cliente, productos con talle y cantidad, comentarios)
-  Web -> WA : window.open(wa.me/5493413005198?text=mensaje)
-  WA --> Cliente : Abre WhatsApp (app o WhatsApp Web)
-  Cliente -> WA : Envía el pedido
+  Sistema -> WhatsApp : Mensaje del pedido (cliente, productos con talle y cantidad, comentarios) : Texto
+  alt el cliente tiene la aplicación instalada
+    WhatsApp --> Cliente : Chat abierto en la aplicación con el mensaje prearmado : Pantalla
+  else el cliente no tiene la aplicación
+    WhatsApp --> Cliente : Chat abierto en WhatsApp Web con el mensaje prearmado : Pantalla
+  end
+  Cliente -> WhatsApp : Envía el pedido (mensaje : Texto)
 end
 @enduml
 ```
 
-![CU-06 Hacer pedido](secuencia_cu_06_hacer_pedido.png)
+![CU-06 Hacer pedido – Secuencia de sistema](secuencia_sistema_cu_06_hacer_pedido.png)
 
+### Secuencia de diseño
+
+```plantuml
+@startuml
+title CU-06 Hacer pedido – Secuencia de diseño
+actor Cliente
+participant ":FormularioPedido" as F
+participant ":Pedido" as PE
+participant ":ItemPedido" as IT
+participant ":WhatsAppService" as WS
+participant ":ApiProductos" as API
+participant ":ProductosRouter" as RT
+participant ":ProductoModel" as PM
+database "MongoDB" as DB
+actor "WhatsApp\n(wa.me)" as WA
+
+== Al abrir el formulario ==
+Cliente -> F : abre la página "Contacto"
+F -> F : cargarOpcionesProductos()
+F -> API : obtenerTodos()
+alt la API responde
+  API -> RT : listar(categoria = null, destacado = null)
+  RT -> PM : buscarActivos(categoria = null, destacado = null)
+  PM -> DB : buscar productos activos
+  DB --> PM : productos
+  PM --> RT : List<Producto>
+  RT --> API : List<Producto>
+  API --> F : List<Producto> (productosDisponibles)
+else error
+  F -> F : productosDisponibles = [] (solo queda la opción "Otro")
+end
+F -> F : agregarProducto()
+note right of F : primera fila
+
+== Armado del pedido ==
+Cliente -> F : completa nombre, teléfono, ciudad,\ndirección y comentarios
+loop por cada producto
+  Cliente -> F : elige producto, talle y cantidad
+  opt agregar otro
+    Cliente -> F : "Agregar producto"
+    F -> F : agregarProducto()
+  end
+  opt quitar (solo filas 2 en adelante)
+    Cliente -> F : ícono de eliminar
+    F -> F : quitarProducto(id)
+  end
+end
+
+== Envío ==
+Cliente -> F : "Enviar pedido por WhatsApp"
+F -> F : enviarPedido()
+F -> F : pedido = leerFormulario()
+loop por cada fila del formulario
+  F -> PE : agregarItem(item)
+end
+F -> PE : validar()
+PE -> PE : datosCompletos()
+PE -> PE : tieneProductos()
+loop por cada item
+  PE -> IT : tieneProducto()
+  IT --> PE : boolean
+end
+PE --> F : boolean
+alt faltan datos obligatorios (datosCompletos() = false)
+  F --> Cliente : no envía el pedido; solicita completar los datos
+else no eligió ningún producto (tieneProductos() = false)
+  F -> F : mostrarAlerta("Seleccioná al menos un producto.")
+else datos válidos
+  F -> WS : armarMensajePedido(pedido)
+  WS -> PE : getComentarios()
+  PE --> WS : String ("Ninguno" si está vacío)
+  loop por cada item
+    WS -> IT : getDescripcion()
+    IT --> WS : String
+  end
+  WS --> F : String (mensaje)
+  F -> WS : abrirChat(mensaje)
+  WS -> WA : abre wa.me/5493413005198?text=mensaje
+  alt tiene la aplicación instalada
+    WA --> Cliente : abre WhatsApp con el mensaje prearmado
+  else sin aplicación
+    WA --> Cliente : abre WhatsApp Web con el mensaje prearmado
+  end
+  Cliente -> WA : envía el pedido
+end
+@enduml
+```
+
+![CU-06 Hacer pedido – Secuencia de diseño](secuencia_diseno_cu_06_hacer_pedido.png)

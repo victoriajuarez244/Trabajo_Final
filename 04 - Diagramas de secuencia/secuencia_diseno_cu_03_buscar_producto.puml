@@ -1,0 +1,45 @@
+@startuml
+title CU-03 Buscar producto – Secuencia de diseño
+actor Cliente
+participant ":Buscador" as B
+participant ":ApiProductos" as API
+participant ":ProductosRouter" as RT
+participant ":ProductoModel" as PM
+database "MongoDB" as DB
+participant ":Producto" as P
+
+Cliente -> B : abrirBuscador()
+Cliente -> B : alEscribir(texto)
+B -> B : q = texto sin espacios al inicio y al final\n(reinicia la espera anterior)
+alt q tiene menos de minimoCaracteres (2)
+  B -> B : mostrarResultados([])
+  note right of B : oculta los resultados; no busca
+else q tiene 2 o más caracteres
+  B -> B : espera esperaMs (300 ms)
+  B -> B : buscar(q)
+  B -> B : mostrarMensaje("Buscando...")
+  B -> API : buscar(q)
+  alt la API responde
+    API -> RT : buscar(q)
+    RT -> PM : buscarPorNombre(q, limiteBusqueda = 6)
+    PM -> DB : buscar productos activos cuyo nombre contiene q\n(sin distinguir mayúsculas), máximo 6
+    DB --> PM : coincidencias
+    PM --> RT : List<Producto>
+    RT --> API : List<Producto>
+    API --> B : List<Producto>
+    alt hay coincidencias
+      B -> B : mostrarResultados(productos)
+      loop por cada resultado
+        B -> P : getPrecioFormateado()
+        P --> B : String
+      end
+      Cliente -> B : elige un resultado
+      B --> Cliente : abre la página de la categoría del producto
+    else sin coincidencias
+      B -> B : mostrarMensaje("No se encontraron productos")
+    end
+  else error
+    B -> B : mostrarMensaje("Error al buscar")
+  end
+end
+@enduml

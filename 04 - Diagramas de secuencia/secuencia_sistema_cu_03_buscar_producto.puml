@@ -1,0 +1,26 @@
+@startuml
+title CU-03 Buscar producto – Secuencia de sistema
+actor Cliente
+participant "Sistema\nCamisetas Premium" as Sistema
+
+Cliente -> Sistema : Selecciona el ícono de búsqueda
+Sistema --> Cliente : Buscador abierto : Pantalla
+Cliente -> Sistema : Escribe el nombre del producto (texto : Texto)
+alt el texto tiene menos de 2 caracteres
+  Sistema --> Cliente : Resultados ocultos (no busca) : Pantalla
+else el texto tiene 2 o más caracteres
+  note over Sistema : Espera 300 ms desde la última tecla
+  Sistema --> Cliente : "Buscando..." : Texto
+  alt se obtienen los resultados
+    alt hay coincidencias
+      Sistema --> Cliente : Hasta 6 productos activos (imagen, nombre, precio · código) : Lista<Producto>
+      Cliente -> Sistema : Elige un resultado
+      Sistema --> Cliente : Página de la categoría del producto : Pantalla
+    else sin coincidencias
+      Sistema --> Cliente : "No se encontraron productos" : Texto
+    end
+  else error
+    Sistema --> Cliente : "Error al buscar" : Texto
+  end
+end
+@enduml
