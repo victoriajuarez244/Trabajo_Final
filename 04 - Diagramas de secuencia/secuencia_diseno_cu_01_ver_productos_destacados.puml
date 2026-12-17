@@ -9,29 +9,40 @@ database "MongoDB" as DB
 participant ":Producto" as P
 participant ":WhatsAppService" as WS
 
-Cliente -> PI : cargarDestacados()
-PI -> PI : mostrarMensaje("Cargando productos...")
-PI -> API : obtenerDestacados()
+Cliente -> PI ++ : cargarDestacados()
+PI -> PI ++ : mostrarMensaje(Cargando productos...)
+deactivate PI
+PI -> API ++ : obtenerDestacados()
 alt la API responde
-  API -> RT : listar(categoria = null, destacado = "true")
-  RT -> PM : buscarActivos(categoria = null, destacado = true)
-  PM -> DB : buscar productos activos y destacados\n(más nuevos primero)
+  API -> RT ++ : listar(categoria = null, destacado = true)
+  RT -> PM ++ : buscarActivos(categoria = null, destacado = true)
+  PM -> DB ++ : buscar productos activos y destacados\n(más nuevos primero)
   DB --> PM : productos
+  deactivate DB
   PM --> RT : List<Producto>
+  deactivate PM
   RT --> API : List<Producto>
+  deactivate RT
   API --> PI : List<Producto>
+  deactivate API
   alt hay productos
-    PI -> PI : mostrarProductos(productos)
+    PI -> PI ++ : mostrarProductos(productos)
+    deactivate PI
     loop por cada producto
-      PI -> P : getPrecioFormateado()
+      PI -> P ++ : getPrecioFormateado()
       P --> PI : String
-      PI -> WS : armarMensajeConsulta(producto)
+      deactivate P
+      PI -> WS ++ : armarMensajeConsulta(producto)
       WS --> PI : String
+      deactivate WS
     end
   else no hay productos
-    PI -> PI : mostrarMensaje("No hay productos destacados.")
+    PI -> PI ++ : mostrarMensaje(No hay productos destacados.)
+    deactivate PI
   end
 else error / la API no responde
-  PI -> PI : mostrarMensaje("Error al cargar productos.")
+  PI -> PI ++ : mostrarMensaje(Error al cargar productos.)
+  deactivate PI
 end
+deactivate PI
 @enduml

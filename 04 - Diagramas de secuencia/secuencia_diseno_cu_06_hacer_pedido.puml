@@ -12,72 +12,130 @@ database "MongoDB" as DB
 actor "WhatsApp\n(wa.me)" as WA
 
 == Al abrir el formulario ==
-Cliente -> F : abre la página "Contacto"
+Cliente -> F : abre la página Contacto
+activate F
 F -> F : cargarOpcionesProductos()
+activate F
 F -> API : obtenerTodos()
+activate API
 alt la API responde
   API -> RT : listar(categoria = null, destacado = null)
+  activate RT
   RT -> PM : buscarActivos(categoria = null, destacado = null)
+  activate PM
   PM -> DB : buscar productos activos
+  activate DB
   DB --> PM : productos
+  deactivate DB
   PM --> RT : List<Producto>
+  deactivate PM
   RT --> API : List<Producto>
+  deactivate RT
   API --> F : List<Producto> (productosDisponibles)
+  deactivate API
 else error
-  F -> F : productosDisponibles = [] (solo queda la opción "Otro")
+  F -> F : productosDisponibles = [] (solo queda la opción Otro)
+  activate F
+  deactivate F
 end
+deactivate F
 F -> F : agregarProducto()
+activate F
+deactivate F
 note right of F : primera fila
+deactivate F
 
 == Armado del pedido ==
 Cliente -> F : completa nombre, teléfono, ciudad,\ndirección y comentarios
+activate F
+deactivate F
 loop por cada producto
   Cliente -> F : elige producto, talle y cantidad
+  activate F
+  deactivate F
   opt agregar otro
-    Cliente -> F : "Agregar producto"
+    Cliente -> F : Agregar producto
+    activate F
     F -> F : agregarProducto()
+    activate F
+    deactivate F
+    deactivate F
   end
   opt quitar (solo filas 2 en adelante)
     Cliente -> F : ícono de eliminar
+    activate F
     F -> F : quitarProducto(id)
+    activate F
+    deactivate F
+    deactivate F
   end
 end
 
 == Envío ==
-Cliente -> F : "Enviar pedido por WhatsApp"
+Cliente -> F : Enviar pedido por WhatsApp
+activate F
+activate Cliente
 F -> F : enviarPedido()
+activate F
 F -> F : pedido = leerFormulario()
+activate F
+deactivate F
 loop por cada fila del formulario
   F -> PE : agregarItem(item)
+  activate PE
+  deactivate PE
 end
 F -> PE : validar()
+activate PE
 PE -> PE : datosCompletos()
+activate PE
+deactivate PE
 PE -> PE : tieneProductos()
+activate PE
 loop por cada item
   PE -> IT : tieneProducto()
+  activate IT
   IT --> PE : boolean
+  deactivate IT
 end
+deactivate PE
 PE --> F : boolean
+deactivate PE
 alt faltan datos obligatorios (datosCompletos() = false)
   F --> Cliente : no envía el pedido; solicita completar los datos
 else no eligió ningún producto (tieneProductos() = false)
-  F -> F : mostrarAlerta("Seleccioná al menos un producto.")
+  F -> F : mostrarAlerta(Seleccioná al menos un producto.)
+  activate F
+  deactivate F
 else datos válidos
   F -> WS : armarMensajePedido(pedido)
+  activate WS
   WS -> PE : getComentarios()
-  PE --> WS : String ("Ninguno" si está vacío)
+  activate PE
+  PE --> WS : String (Ninguno si está vacío)
+  deactivate PE
   loop por cada item
     WS -> IT : getDescripcion()
+    activate IT
     IT --> WS : String
+    deactivate IT
   end
   WS --> F : String (mensaje)
+  deactivate WS
   F -> WS : abrirChat(mensaje)
+  activate WS
   WS -> WA : abre wa.me/5493413005198?text=mensaje
+  activate WA
+  deactivate WS
+  deactivate F
+  deactivate F
   alt tiene la aplicación instalada
     WA --> Cliente : abre WhatsApp con el mensaje prearmado
   else sin aplicación
     WA --> Cliente : abre WhatsApp Web con el mensaje prearmado
   end
+  deactivate Cliente
   Cliente -> WA : envía el pedido
+  deactivate WA
 end
 @enduml

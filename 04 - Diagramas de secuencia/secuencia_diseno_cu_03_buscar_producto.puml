@@ -8,38 +8,56 @@ participant ":ProductoModel" as PM
 database "MongoDB" as DB
 participant ":Producto" as P
 
-Cliente -> B : abrirBuscador()
-Cliente -> B : alEscribir(texto)
-B -> B : q = texto sin espacios al inicio y al final\n(reinicia la espera anterior)
+Cliente -> B ++ : abrirBuscador()
+deactivate B
+Cliente -> B ++ : alEscribir(texto)
+B -> B ++ : q = texto sin espacios al inicio y al final\n(reinicia la espera anterior)
+deactivate B
 alt q tiene menos de minimoCaracteres (2)
-  B -> B : mostrarResultados([])
+  B -> B ++ : mostrarResultados([])
+  deactivate B
   note right of B : oculta los resultados; no busca
 else q tiene 2 o más caracteres
-  B -> B : espera esperaMs (300 ms)
-  B -> B : buscar(q)
-  B -> B : mostrarMensaje("Buscando...")
-  B -> API : buscar(q)
+  B -> B ++ : espera esperaMs (300 ms)
+  deactivate B
+  B -> B ++ : buscar(q)
+  B -> B ++ : mostrarMensaje(Buscando...)
+  deactivate B
+  B -> API ++ : buscar(q)
   alt la API responde
-    API -> RT : buscar(q)
-    RT -> PM : buscarPorNombre(q, limiteBusqueda = 6)
-    PM -> DB : buscar productos activos cuyo nombre contiene q\n(sin distinguir mayúsculas), máximo 6
+    API -> RT ++ : buscar(q)
+    RT -> PM ++ : buscarPorNombre(q, limiteBusqueda = 6)
+    PM -> DB ++ : buscar productos activos cuyo nombre contiene q\n(sin distinguir mayúsculas), máximo 6
     DB --> PM : coincidencias
+    deactivate DB
     PM --> RT : List<Producto>
+    deactivate PM
     RT --> API : List<Producto>
+    deactivate RT
     API --> B : List<Producto>
+    deactivate API
     alt hay coincidencias
-      B -> B : mostrarResultados(productos)
+      B -> B ++ : mostrarResultados(productos)
+      deactivate B
       loop por cada resultado
-        B -> P : getPrecioFormateado()
+        B -> P ++ : getPrecioFormateado()
         P --> B : String
+        deactivate P
       end
-      Cliente -> B : elige un resultado
+      Cliente -> B ++ : elige un resultado
+      activate Cliente
       B --> Cliente : abre la página de la categoría del producto
+      deactivate B
+      deactivate Cliente
     else sin coincidencias
-      B -> B : mostrarMensaje("No se encontraron productos")
+      B -> B ++ : mostrarMensaje(No se encontraron productos)
+      deactivate B
     end
   else error
-    B -> B : mostrarMensaje("Error al buscar")
+    B -> B ++ : mostrarMensaje(Error al buscar)
+    deactivate B
   end
+  deactivate B
 end
+deactivate B
 @enduml

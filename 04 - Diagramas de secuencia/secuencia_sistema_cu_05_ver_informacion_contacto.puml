@@ -3,11 +3,17 @@ title CU-05 Ver información de contacto – Secuencia de sistema
 actor Cliente
 participant "Sistema\nCamisetas Premium" as Sistema
 
-Cliente -> Sistema : Selecciona "Contacto" en el menú
+Cliente -> Sistema ++ : Selecciona Contacto en el menú
+activate Cliente
 Sistema --> Cliente : Tarjetas de WhatsApp, Instagram y Envíos seguros : Pantalla
-Sistema --> Cliente : Formulario "Hacer un pedido" : Pantalla
-opt el cliente selecciona "Hacer pedido" en Envíos seguros
-  Cliente -> Sistema : Selecciona "Hacer pedido"
+Sistema --> Cliente : Formulario Hacer un pedido : Pantalla
+deactivate Sistema
+deactivate Cliente
+opt el cliente selecciona Hacer pedido en Envíos seguros
+  Cliente -> Sistema ++ : Selecciona Hacer pedido
+  activate Cliente
   Sistema --> Cliente : Página desplazada hasta el formulario : Pantalla
+  deactivate Sistema
+  deactivate Cliente
 end
 @enduml

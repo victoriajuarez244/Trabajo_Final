@@ -9,29 +9,40 @@ database "MongoDB" as DB
 participant ":Producto" as P
 participant ":WhatsAppService" as WS
 
-Cliente -> PC : cargarProductos()
-PC -> PC : mostrarMensaje("Cargando productos...")
-PC -> API : obtenerPorCategoria(categoria)
+Cliente -> PC ++ : cargarProductos()
+PC -> PC ++ : mostrarMensaje(Cargando productos...)
+deactivate PC
+PC -> API ++ : obtenerPorCategoria(categoria)
 alt la API responde
-  API -> RT : listar(categoria, destacado = null)
-  RT -> PM : buscarActivos(categoria, destacado = null)
-  PM -> DB : buscar productos activos de la categoría\n(más nuevos primero)
+  API -> RT ++ : listar(categoria, destacado = null)
+  RT -> PM ++ : buscarActivos(categoria, destacado = null)
+  PM -> DB ++ : buscar productos activos de la categoría\n(más nuevos primero)
   DB --> PM : productos
+  deactivate DB
   PM --> RT : List<Producto>
+  deactivate PM
   RT --> API : List<Producto>
+  deactivate RT
   API --> PC : List<Producto>
+  deactivate API
   alt hay productos
-    PC -> PC : mostrarProductos(productos)
+    PC -> PC ++ : mostrarProductos(productos)
+    deactivate PC
     loop por cada producto
-      PC -> P : getPrecioFormateado()
+      PC -> P ++ : getPrecioFormateado()
       P --> PC : String
-      PC -> WS : armarMensajeConsulta(producto)
+      deactivate P
+      PC -> WS ++ : armarMensajeConsulta(producto)
       WS --> PC : String
+      deactivate WS
     end
   else categoría vacía
-    PC -> PC : mostrarMensaje("No hay productos disponibles.")
+    PC -> PC ++ : mostrarMensaje(No hay productos disponibles.)
+    deactivate PC
   end
 else error / la API no responde
-  PC -> PC : mostrarMensaje("Error al cargar productos.")
+  PC -> PC ++ : mostrarMensaje(Error al cargar productos.)
+  deactivate PC
 end
+deactivate PC
 @enduml

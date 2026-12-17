@@ -3,15 +3,18 @@ title CU-02 Ver catálogo por categoría – Secuencia de sistema
 actor Cliente
 participant "Sistema\nCamisetas Premium" as Sistema
 
-Cliente -> Sistema : Selecciona "Adultos", "Niños" u "Otros" en el menú (categoría : Categoria)
-Sistema --> Cliente : "Cargando productos..." : Texto
+Cliente -> Sistema ++ : Selecciona Adultos, Niños u Otros en el menú (categoría : Categoria)
+activate Cliente
+Sistema --> Cliente : Cargando productos... : Texto
 alt se obtienen los productos
   alt hay productos en la categoría
-    Sistema --> Cliente : Productos activos de la categoría con imagen, nombre,\ncódigo, precio y botón "Consultar por WhatsApp" : Lista<Producto>
+    Sistema --> Cliente : Productos activos de la categoría con imagen, nombre,\ncódigo, precio y botón Consultar por WhatsApp : Lista<Producto>
   else la categoría está vacía
-    Sistema --> Cliente : "No hay productos disponibles." : Texto
+    Sistema --> Cliente : No hay productos disponibles. : Texto
   end
 else error / no se pueden obtener los productos
-  Sistema --> Cliente : "Error al cargar productos." : Texto
+  Sistema --> Cliente : Error al cargar productos. : Texto
 end
+deactivate Sistema
+deactivate Cliente
 @enduml

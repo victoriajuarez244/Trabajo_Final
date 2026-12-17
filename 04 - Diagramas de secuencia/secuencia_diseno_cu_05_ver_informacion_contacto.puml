@@ -5,17 +5,26 @@ participant ":MenuNavegacion" as M
 participant ":FormularioPedido\n(página Contacto)" as F
 
 opt pantalla chica (menú lateral)
-  Cliente -> M : abrirMenu()
+  Cliente -> M ++ : abrirMenu()
+  deactivate M
 end
-Cliente -> M : selecciona "Contacto"
+Cliente -> M ++ : selecciona Contacto
+activate Cliente
 opt pantalla chica (menú lateral)
-  M -> M : cerrarMenu()
+  M -> M ++ : cerrarMenu()
+  deactivate M
 end
-M -> F : abre la página "Contacto"
-F --> Cliente : muestra "ATENCIÓN PERSONALIZADA" y las tarjetas\nde WhatsApp, Instagram y Envíos seguros
-F --> Cliente : muestra el formulario "Hacer un pedido"
-opt selecciona "Hacer pedido" en Envíos seguros
-  Cliente -> F : enlace al formulario
+M -> F ++ : abre la página Contacto
+deactivate M
+F --> Cliente : muestra ATENCIÓN PERSONALIZADA y las tarjetas\nde WhatsApp, Instagram y Envíos seguros
+F --> Cliente : muestra el formulario Hacer un pedido
+deactivate F
+deactivate Cliente
+opt selecciona Hacer pedido en Envíos seguros
+  Cliente -> F ++ : enlace al formulario
+  activate Cliente
   F --> Cliente : desplaza la página hasta el formulario
+  deactivate F
+  deactivate Cliente
 end
 @enduml

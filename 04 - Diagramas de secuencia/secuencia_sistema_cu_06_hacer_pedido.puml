@@ -5,41 +5,59 @@ participant "Sistema\nCamisetas Premium" as Sistema
 actor WhatsApp
 
 == Al abrir el formulario ==
-Cliente -> Sistema : Abre la sección "Contacto"
+Cliente -> Sistema ++ : Abre la sección Contacto
+activate Cliente
 alt se obtienen los productos del catálogo
   Sistema --> Cliente : Formulario con una fila de producto y la lista de productos activos : Pantalla
 else error
-  Sistema --> Cliente : Formulario con una fila de producto (solo la opción "Otro") : Pantalla
+  Sistema --> Cliente : Formulario con una fila de producto (solo la opción Otro) : Pantalla
 end
+deactivate Sistema
+deactivate Cliente
 
 == Armado del pedido ==
-Cliente -> Sistema : Completa nombre, teléfono, ciudad, dirección y comentarios (datos : Texto)
+Cliente -> Sistema ++ : Completa nombre, teléfono, ciudad, dirección y comentarios (datos : Texto)
+deactivate Sistema
 loop por cada producto
-  Cliente -> Sistema : Elige producto, talle y cantidad (producto : Texto, talle : Talle, cantidad : Entero)
+  Cliente -> Sistema ++ : Elige producto, talle y cantidad (producto : Texto, talle : Talle, cantidad : Entero)
+  activate Cliente
   Sistema --> Cliente : Fila del pedido actualizada : ItemPedido
+  deactivate Sistema
+  deactivate Cliente
   opt agregar otro producto
-    Cliente -> Sistema : Selecciona "Agregar producto"
+    Cliente -> Sistema ++ : Selecciona Agregar producto
+    activate Cliente
     Sistema --> Cliente : Nueva fila de producto : ItemPedido
+    deactivate Sistema
+    deactivate Cliente
   end
   opt quitar un producto (solo desde la fila 2)
-    Cliente -> Sistema : Selecciona el ícono de eliminar
+    Cliente -> Sistema ++ : Selecciona el ícono de eliminar
+    activate Cliente
     Sistema --> Cliente : Pedido sin esa fila : Pedido
+    deactivate Sistema
+    deactivate Cliente
   end
 end
 
 == Envío ==
-Cliente -> Sistema : Selecciona "Enviar pedido por WhatsApp"
+Cliente -> Sistema ++ : Selecciona Enviar pedido por WhatsApp
+activate Cliente
 alt faltan datos obligatorios
   Sistema --> Cliente : Pedido no enviado; solicita completar los datos : Texto
 else no eligió ningún producto
-  Sistema --> Cliente : "Seleccioná al menos un producto." : Texto
+  Sistema --> Cliente : Seleccioná al menos un producto. : Texto
 else datos válidos
-  Sistema -> WhatsApp : Mensaje del pedido (cliente, productos con talle y cantidad, comentarios) : Texto
+  Sistema -> WhatsApp ++ : Mensaje del pedido (cliente, productos con talle y cantidad, comentarios) : Texto
   alt el cliente tiene la aplicación instalada
     WhatsApp --> Cliente : Chat abierto en la aplicación con el mensaje prearmado : Pantalla
   else el cliente no tiene la aplicación
     WhatsApp --> Cliente : Chat abierto en WhatsApp Web con el mensaje prearmado : Pantalla
   end
-  Cliente -> WhatsApp : Envía el pedido (mensaje : Texto)
+  deactivate WhatsApp
+  deactivate Cliente
+  Cliente -> WhatsApp ++ : Envía el pedido (mensaje : Texto)
+  deactivate WhatsApp
 end
+deactivate Sistema
 @enduml
